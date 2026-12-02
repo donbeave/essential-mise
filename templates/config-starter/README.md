@@ -1,6 +1,6 @@
 # My workstation config
 
-A starting point for an [essential-mise](https://github.com/donbeave/essential-mise)
+A starting point for a [Rigweft](https://github.com/tailrocks/rigweft)
 config repository. This directory becomes `~/.config/mise` on your Mac.
 
 ## Layout
@@ -25,6 +25,6 @@ the TUI does not list it. `terminal` is an ordinary module the TUI offers.
 3. Check your work: `essential-mise-console lint --config-dir .` (how to get the binary: the engine's `docs/create-your-config.md`).
 4. Pin versions where the package manager allows it, and keep `PIN-EXCEPTIONS.md` in step with the `# pin-exception:` comments.
 5. Push it to a private repository and run the engine's `bootstrap.sh` with
-   `--config OWNER/REPO`.
+   `--config OWNER/rigweft-config`.
 
-The full contract, including pinning, is in the engine's [`docs/config-repo.md`](https://github.com/donbeave/essential-mise/blob/main/docs/config-repo.md).
+The full contract, including pinning, is in the engine's [`docs/config-repo.md`](https://github.com/tailrocks/rigweft/blob/main/docs/config-repo.md).

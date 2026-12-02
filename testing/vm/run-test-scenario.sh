@@ -41,7 +41,7 @@ vm_require_running
 vm_scan_host_key
 evidence_dir="/tmp/essential-mise-evidence/$scenario"
 vm_ssh "rm -rf '$evidence_dir' && mkdir -p '$evidence_dir'"
-engine_repo="${ESSENTIAL_MISE_ENGINE_REPO:-donbeave/essential-mise}"
+engine_repo="${ESSENTIAL_MISE_ENGINE_REPO:-tailrocks/rigweft}"
 reviewed_commit="${VM_REVIEWED_COMMIT:-}"
 if [[ -z "$bootstrap_file" ]]; then
   reviewed_commit="${reviewed_commit:-$(git rev-parse HEAD)}"

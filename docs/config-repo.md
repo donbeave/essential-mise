@@ -1,6 +1,6 @@
 # Config repository contract
 
-essential-mise is an engine. It installs and updates a Mac from a separate
+Rigweft installs and updates a Mac from a separate
 **config repository** that you own. This page describes what that repository
 must contain so the engine can use it.
 
@@ -281,7 +281,7 @@ Raise `min_console` in `config.toml` when a config change needs a newer console,
 for example a new header key. Use the exact released version:
 
 1. Find the version in the engine's
-   [releases](https://github.com/donbeave/essential-mise/releases) and in
+   [releases](https://github.com/tailrocks/rigweft/releases) and in
    `EMC_VERSION` of `bootstrap.sh`.
 2. Edit the header: `#: min_console = "0.3.1"`.
 3. Run `essential-mise-console lint --config-dir .`.

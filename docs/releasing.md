@@ -44,9 +44,8 @@ The release operation checks that the `CI` workflow succeeded on the exact commi
 ## 3. Dispatch the release
 
 ```bash
-gh workflow run binary-release.yml --repo donbeave/essential-mise --ref main -f operation=release
-gh run list --workflow binary-release.yml --repo donbeave/essential-mise --limit 1
-gh run watch <run-id> --repo donbeave/essential-mise
+gh workflow run binary-release.yml --repo tailrocks/rigweft --ref main -f operation=release
+gh run watch <run-id> --repo tailrocks/rigweft --interval 60
 ```
 
 Rules while the run is in progress:
@@ -60,7 +59,6 @@ The run builds `aarch64-apple-darwin` on a macOS runner (`scripts/emc-release-pa
 | Asset | Purpose |
 | --- | --- |
 | `essential-mise-console-aarch64-apple-darwin.tar.gz` | The binary. Its SHA-256 is the launcher pin. |
-| `essential-mise-console-aarch64-apple-darwin.tar.gz.sha256` | SHA-256 of the archive. |
 | `essential-mise-console-aarch64-apple-darwin.tar.gz.sbom.json` | CycloneDX SBOM. |
 | `essential-mise-console-aarch64-apple-darwin.tar.gz.bundle`, `release.json.bundle` | Attestation bundles. |
 | `release.json`, `SHA256SUMS` | Release manifest and checksum list. |
@@ -73,14 +71,14 @@ The run builds `aarch64-apple-darwin` on a macOS runner (`scripts/emc-release-pa
 
    ```bash
    dir="$(mktemp -d)"
-   gh release download vX.Y.Z --repo donbeave/essential-mise \
+   gh release download vX.Y.Z --repo tailrocks/rigweft \
      --pattern 'essential-mise-console-aarch64-apple-darwin.tar.gz*' --pattern SHA256SUMS --dir "$dir"
-   gh attestation verify "$dir/essential-mise-console-aarch64-apple-darwin.tar.gz" --repo donbeave/essential-mise
+   gh attestation verify "$dir/essential-mise-console-aarch64-apple-darwin.tar.gz" --repo tailrocks/rigweft
    shasum -a 256 "$dir/essential-mise-console-aarch64-apple-darwin.tar.gz"
-   cat "$dir/essential-mise-console-aarch64-apple-darwin.tar.gz.sha256"
+   grep ' essential-mise-console-aarch64-apple-darwin.tar.gz$' "$dir/SHA256SUMS"
    ```
 
-   `gh attestation verify` prints nothing and exits 0 on success. The `shasum` output and the `.sha256` asset (and the matching line in `SHA256SUMS`) must be identical. Hash the `.tar.gz` file itself, not the extracted binary.
+   Verify that the archive digest from `shasum` matches its entry in `SHA256SUMS`. The attestation command in this step is for releases produced under `tailrocks/rigweft`. For v0.5.1, verify the published signature against the former repository identity using [the instructions for downloading the console](create-your-config.md#3-lint).
 
 2. On a new branch, edit the two lines at the top of `bootstrap.sh`:
 
@@ -89,7 +87,7 @@ The run builds `aarch64-apple-darwin` on a macOS runner (`scripts/emc-release-pa
    EMC_SHA256='<64 hex characters>'
    ```
 
-3. Open a PR titled `chore: pin launcher to console vX.Y.Z`. State in the body that the SHA-256 matches the published `.sha256` asset and that the attestation verified.
+3. Open a PR titled `chore: pin launcher to console vX.Y.Z`. State in the body that the SHA-256 matches the published `SHA256SUMS` entry and that the attestation verified.
 4. Because the launcher runs on Macs, test the change in a disposable VM before you merge: 
 
    ```bash

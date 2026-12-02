@@ -1,8 +1,8 @@
-# essential-mise
+# Rigweft
 
-An engine that sets up and maintains an Apple silicon Mac from a **config repository that you own**. The engine is a small bash launcher (`bootstrap.sh`) plus a Rust console (CLI and TUI) over [mise bootstrap](https://mise.jdx.dev/bootstrap.html). It contains no machine configuration: your packages, dotfiles, and module list live in your own repository, described by `#:` header comments in its own config files.
+Rigweft sets up and maintains an Apple silicon Mac from a **config repository that you own**. The engine is a small bash launcher (`bootstrap.sh`) plus a Rust console (CLI and TUI) over [mise bootstrap](https://mise.jdx.dev/bootstrap.html). It contains no machine configuration: your packages, dotfiles, and module list live in your own repository, described by `#:` header comments in its own config files.
 
-**Status:** pre-1.0. The launcher pins console release `v0.3.1`. The config contract can change in a minor release; the changes are listed in the [release notes](https://github.com/donbeave/essential-mise/releases). Review `bootstrap.sh` and the console release it pins before you run them.
+**Status:** pre-1.0. The launcher pins console release `v0.5.1`. The config contract can change in a minor release; the changes are listed in the [release notes](https://github.com/tailrocks/rigweft/releases). Review `bootstrap.sh` and the console release it pins before you run them.
 
 ## Requirements
 
@@ -16,10 +16,10 @@ An engine that sets up and maintains an Apple silicon Mac from a **config reposi
 2. On the Mac, run the launcher with your repository:
 
 ```bash
-/bin/bash -c "$(/usr/bin/curl -fsSL https://raw.githubusercontent.com/donbeave/essential-mise/main/bootstrap.sh)" bootstrap --config OWNER/REPO
+/bin/bash -c "$(/usr/bin/curl -fsSL https://raw.githubusercontent.com/tailrocks/rigweft/main/bootstrap.sh)" bootstrap --config OWNER/rigweft-config
 ```
 
-Replace `OWNER/REPO` with your repository. The launcher checks the platform, downloads the pinned console release, verifies its SHA-256, and starts `essential-mise-console setup`. Setup runs six stages (Command Line Tools, Homebrew, mise, repository access, adoption of your repository as `~/.config/mise`, base modules), then opens the module-selection TUI. Add `--dry-run` after `--config OWNER/REPO` to print the stages without running them. Details and recovery: [First Mac setup](docs/first-mac.md).
+Replace `OWNER/rigweft-config` with your config repository. The launcher checks the platform, downloads the pinned console release, verifies its SHA-256, and starts `essential-mise-console setup`. Setup runs six stages (Command Line Tools, Homebrew, mise, repository access, adoption of your repository as `~/.config/mise`, base modules), then opens the module-selection TUI. Add `--dry-run` after `--config OWNER/rigweft-config` to print the stages without running them. Details and recovery: [First Mac setup](docs/first-mac.md).
 
 ## How config repositories work
 

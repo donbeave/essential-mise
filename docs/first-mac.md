@@ -7,7 +7,7 @@
 Use a native Apple silicon Terminal on macOS **27.2 or newer**. Update an older image through System Settings first; this project does not upgrade macOS. You need internet access, an administrator account, and interactive access to Apple's and Homebrew's installation prompts. You also need a config repository: see [Create your config](create-your-config.md).
 
 ```bash
-/bin/bash -c "$(/usr/bin/curl -fsSL https://raw.githubusercontent.com/donbeave/essential-mise/main/bootstrap.sh)" bootstrap --config OWNER/REPO
+/bin/bash -c "$(/usr/bin/curl -fsSL https://raw.githubusercontent.com/tailrocks/rigweft/main/bootstrap.sh)" bootstrap --config OWNER/rigweft-config
 ```
 
 The word `bootstrap` becomes `$0` of the launcher; everything after it is passed to the console's `setup` command. `--config` accepts `OWNER/REPO`, an HTTPS or SSH URL, or a `file://` URL, and falls back to `$ESSENTIAL_MISE_CONFIG`. It is required only when the config directory is missing or empty. Add `--dry-run` to print the six stages and their commands without running them; the launcher still checks the platform and downloads and verifies the console first.
@@ -18,7 +18,7 @@ The launcher does three things (`[1/3]` to `[3/3]`): it checks for Apple silicon
 
 1. Apple Command Line Tools (Git). Finish Apple's dialog when prompted.
 2. Homebrew: the official installer, then `brew update`. This does not upgrade installed packages.
-3. mise: the official installer, then `mise self-update` to the latest stable mise.
+3. mise. Setup installs missing mise from `https://mise.run` and updates the standalone binary. If the Homebrew formula is installed, setup refreshes the shims and removes that formula.
 4. Repository access. For a private GitHub HTTPS URL the console installs `gh`, runs a web login, and retries once. For SSH URLs it prints instructions and stops.
 5. Adoption of the config repository into the config directory. The headers are read here; an invalid header or an unmet `min_console` stops setup.
 6. The base modules (`#: base = true`).

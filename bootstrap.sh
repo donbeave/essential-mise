@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-REPO='donbeave/essential-mise'
+REPO='tailrocks/rigweft'
 EMC_VERSION='v0.5.1'
 EMC_SHA256='7c118affb93f162e0efeb4cb231c8ad9a62d86a7f355eff0a2d3a8f42fce72c1'
 EMC_URL="https://github.com/${REPO}/releases/download/${EMC_VERSION}/essential-mise-console-aarch64-apple-darwin.tar.gz"
@@ -17,7 +17,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-printf 'essential-mise bootstrap (console %s)\n' "$EMC_VERSION"
+printf 'Rigweft bootstrap (console %s)\n' "$EMC_VERSION"
 
 check_platform() {
   [[ "$(/usr/bin/uname -s)" == 'Darwin' ]] || return 1
