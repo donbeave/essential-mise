@@ -311,6 +311,7 @@ pub fn setup_plan(cfg: &SetupConfig) -> Vec<SetupStage> {
                     env: vec![("MISE_INSTALL_PATH".to_string(), "<staged-mise>".to_string())],
                     ..SetupCommand::new("/bin/sh", &["<tmp>"])
                 },
+                SetupCommand::new("<staged-mise>", &["--version"]),
                 SetupCommand::new(
                     mise.clone(),
                     &[
@@ -423,25 +424,22 @@ fn ensure_standalone_install_dir(dir: &std::path::Path) -> Result<(), String> {
 }
 
 /// Download an official installer with `run_official_installer` hygiene
-/// (`curl -fsSL`, non-empty, `#!` first line); returns the script path.
-fn fetch_installer(url: &str, out: &mut dyn std::io::Write) -> Result<std::path::PathBuf, String> {
-    let path = std::env::temp_dir().join(format!(
-        "emc-installer-{}-{}.sh",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0)
-    ));
+/// (`curl -fsSL`, non-empty, `#!` first line).
+fn fetch_installer(
+    url: &str,
+    out: &mut dyn std::io::Write,
+) -> Result<tempfile::NamedTempFile, String> {
+    let script = tempfile::NamedTempFile::new()
+        .map_err(|e| format!("failed to create installer file: {e}"))?;
     let status = std::process::Command::new("/usr/bin/curl")
         .args(["-fsSL", url, "-o"])
-        .arg(&path)
+        .arg(script.path())
         .status()
         .map_err(|e| format!("failed to download {url}: {e}"))?;
     if !status.success() {
         return Err(format!("Failed to download {url}"));
     }
-    let bytes = std::fs::read(&path).map_err(|e| format!("failed to read {url}: {e}"))?;
+    let bytes = std::fs::read(script.path()).map_err(|e| format!("failed to read {url}: {e}"))?;
     if bytes.is_empty() {
         return Err(format!("Downloaded installer is empty: {url}"));
     }
@@ -450,7 +448,7 @@ fn fetch_installer(url: &str, out: &mut dyn std::io::Write) -> Result<std::path:
         return Err(format!("Downloaded installer is not a shell script: {url}"));
     }
     let _ = writeln!(out, "downloaded {url} ({} bytes)", bytes.len());
-    Ok(path)
+    Ok(script)
 }
 
 /// Execute the staged plan; `Err(stage, message)` on the first failure.
@@ -541,9 +539,8 @@ fn execute_setup_plan(
         let brew = std::path::Path::new("/opt/homebrew/bin/brew");
         if !is_executable(brew) {
             let script = fetch_installer(BREW_INSTALL_URL, out).map_err(|m| (2, m))?;
-            run("/bin/bash", &[script.display().to_string()], out)
+            run("/bin/bash", &[script.path().display().to_string()], out)
                 .map_err(|m| (2, format!("Installer failed: {BREW_INSTALL_URL}: {m}")))?;
-            let _ = std::fs::remove_file(&script);
         }
         if !is_executable(brew) {
             return Err((
@@ -604,6 +601,7 @@ fn execute_setup_plan(
             ensure_standalone_install_dir(parent).map_err(|e| (3, e))?;
             std::fs::create_dir_all(parent)
                 .map_err(|e| (3, format!("Cannot create mise install directory: {e}")))?;
+            ensure_standalone_install_dir(parent).map_err(|e| (3, e))?;
             let staging = tempfile::tempdir_in(parent).map_err(|e| {
                 (
                     3,
@@ -617,11 +615,10 @@ fn execute_setup_plan(
                 &[
                     format!("MISE_INSTALL_PATH={}", staged_binary.display()),
                     "/bin/sh".to_string(),
-                    script.display().to_string(),
+                    script.path().display().to_string(),
                 ],
                 out,
             );
-            let _ = std::fs::remove_file(&script);
             result.map_err(|m| (3, format!("Installer failed: {MISE_INSTALL_URL}: {m}")))?;
             if !is_executable(&staged_binary) {
                 return Err((
@@ -629,6 +626,12 @@ fn execute_setup_plan(
                     format!("mise installer did not produce {}", staged_binary.display()),
                 ));
             }
+            run(
+                &staged_binary.display().to_string(),
+                &["--version".to_string()],
+                out,
+            )
+            .map_err(|e| (3, format!("Downloaded mise could not run: {e}")))?;
             std::fs::rename(&staged_binary, &cfg.mise_bin).map_err(|e| {
                 (
                     3,
