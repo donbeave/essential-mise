@@ -24,8 +24,30 @@ pub const MISE_INSTALL_URL: &str = "https://mise.run";
 pub const MISSING_CONFIG_MESSAGE: &str =
     "Pass --config OWNER/REPO. To create one, see docs/create-your-config.md.";
 
+const BREW_BIN: &str = "/opt/homebrew/bin/brew";
+const BREW_PREFIX: &str = "/opt/homebrew";
+
 /// Homebrew-installed GitHub CLI, used by the repository-access fallback.
 const GH_BIN: &str = "/opt/homebrew/bin/gh";
+
+/// Resolve the setup executable even before the standalone installation exists.
+pub fn resolve_mise_bin(
+    override_path: Option<&std::path::Path>,
+) -> Result<std::path::PathBuf, String> {
+    let path = match override_path {
+        Some(path) => path.to_path_buf(),
+        None => std::path::PathBuf::from(
+            std::env::var_os("HOME").ok_or_else(|| "HOME is not set.".to_string())?,
+        )
+        .join(".local/bin/mise"),
+    };
+    if path.is_absolute() {
+        return Ok(path);
+    }
+    std::env::current_dir()
+        .map(|dir| dir.join(path))
+        .map_err(|e| format!("Cannot resolve the selected mise path: {e}"))
+}
 
 /// Resolved inputs for the setup plan.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,11 +70,8 @@ impl SetupConfig {
     /// to `ESSENTIAL_MISE_CONFIG`). `Err` is a user-facing message.
     pub fn from_cli(cli: &Cli, config_arg: Option<&str>) -> Result<Self, String> {
         let config_dir = resolve_config_dir(cli.config_dir.as_deref());
-        let home = std::env::var("HOME").expect("HOME must be set for setup");
-        let mise_bin = cli
-            .mise
-            .clone()
-            .unwrap_or_else(|| std::path::PathBuf::from(&home).join(".local/bin/mise"));
+        let home = std::env::var_os("HOME").ok_or_else(|| "HOME is not set.".to_string())?;
+        let mise_bin = resolve_mise_bin(cli.mise.as_deref())?;
         let from_env = std::env::var("ESSENTIAL_MISE_CONFIG")
             .ok()
             .filter(|v| !v.trim().is_empty());
@@ -279,12 +298,19 @@ pub fn setup_plan(cfg: &SetupConfig) -> Vec<SetupStage> {
         SetupStage {
             number: 3,
             title: "mise (latest stable)".to_string(),
-            detail: "Downloads https://mise.run with curl -fsSL, verifies it is a \
-                     non-empty shell script, runs it, then self-updates."
+            detail: "Installs from https://mise.run when the standalone binary is missing, \
+                     including when the default path links to Homebrew's mise, then self-updates. \
+                     If Homebrew also installed mise, updates shims to the standalone binary \
+                     before uninstalling the formula."
                 .to_string(),
             commands: vec![
+                SetupCommand::new(BREW_BIN, &["list", "--formula"]),
+                SetupCommand::new(BREW_BIN, &["--cellar", "mise"]),
                 SetupCommand::new("/usr/bin/curl", &["-fsSL", MISE_INSTALL_URL, "-o", "<tmp>"]),
-                SetupCommand::new("/bin/sh", &["<tmp>"]),
+                SetupCommand {
+                    env: vec![("MISE_INSTALL_PATH".to_string(), "<staged-mise>".to_string())],
+                    ..SetupCommand::new("/bin/sh", &["<tmp>"])
+                },
                 SetupCommand::new(
                     mise.clone(),
                     &[
@@ -295,6 +321,12 @@ pub fn setup_plan(cfg: &SetupConfig) -> Vec<SetupStage> {
                         "0s",
                     ],
                 ),
+                SetupCommand::new(mise.clone(), &["reshim", "--force"]),
+                SetupCommand {
+                    env: vec![("HOMEBREW_NO_AUTOREMOVE".to_string(), "1".to_string())],
+                    ..SetupCommand::new(BREW_BIN, &["uninstall", "--formula", "--force", "mise"])
+                },
+                SetupCommand::new(BREW_BIN, &["list", "--formula"]),
             ],
         },
         repository_access_stage(cfg),
@@ -361,6 +393,33 @@ fn capture(program: &str, args: &[&str]) -> Result<String, String> {
         return Err(format!("{program} exited {}", out.status));
     }
     String::from_utf8(out.stdout).map_err(|e| format!("{program} output not UTF-8: {e}"))
+}
+
+fn brew_has_mise() -> Result<bool, String> {
+    let formulae = capture(BREW_BIN, &["list", "--formula"])?;
+    Ok(formulae.lines().any(|formula| formula == "mise"))
+}
+
+fn ensure_standalone_install_dir(dir: &std::path::Path) -> Result<(), String> {
+    let prefix = std::fs::canonicalize(BREW_PREFIX)
+        .map_err(|e| format!("Cannot resolve the Homebrew prefix: {e}"))?;
+    for ancestor in dir.ancestors() {
+        match std::fs::canonicalize(ancestor) {
+            Ok(resolved) if resolved.starts_with(&prefix) => {
+                return Err(format!(
+                    "Selected mise directory {} is managed by Homebrew. Use a standalone install path.",
+                    dir.display()
+                ));
+            }
+            Ok(_) => return Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(format!("Cannot resolve {}: {e}", ancestor.display())),
+        }
+    }
+    Err(format!(
+        "Cannot resolve mise install directory {}",
+        dir.display()
+    ))
 }
 
 /// Download an official installer with `run_official_installer` hygiene
@@ -495,7 +554,7 @@ fn execute_setup_plan(
         let shellenv = capture("/opt/homebrew/bin/brew", &["shellenv"])
             .map_err(|_| (2, "brew shellenv failed.".to_string()))?;
         let prefix = capture("/opt/homebrew/bin/brew", &["--prefix"]).map_err(|e| (2, e))?;
-        if prefix.trim() != "/opt/homebrew" {
+        if prefix.trim() != BREW_PREFIX {
             return Err((2, "Homebrew prefix is not /opt/homebrew.".to_string()));
         }
         let _ = shellenv;
@@ -511,19 +570,72 @@ fn execute_setup_plan(
     // Stage 3: mise.
     {
         let _ = writeln!(out, "stage 3/{STAGE_COUNT}: {}", stage_title(stages, 3));
-        if !is_executable(std::path::Path::new(&cfg.mise_bin)) {
-            let script = fetch_installer(MISE_INSTALL_URL, out).map_err(|m| (3, m))?;
-            run("/bin/sh", &[script.display().to_string()], out)
-                .map_err(|m| (3, format!("Installer failed: {MISE_INSTALL_URL}: {m}")))?;
-            let _ = std::fs::remove_file(&script);
-        }
-        if !is_executable(std::path::Path::new(&cfg.mise_bin)) {
-            return Err((
-                3,
-                format!("mise installer did not produce {}", cfg.mise_bin.display()),
-            ));
-        }
         let mise = cfg.mise_bin.display().to_string();
+        let remove_brew_mise = brew_has_mise().map_err(|e| (3, e))?;
+        let already_executable = is_executable(&cfg.mise_bin);
+        let mut linked_to_brew = false;
+        if remove_brew_mise && already_executable {
+            let cellar = capture(BREW_BIN, &["--cellar", "mise"]).map_err(|e| (3, e))?;
+            let keg = std::fs::canonicalize(cellar.trim())
+                .map_err(|e| (3, format!("Cannot resolve the Homebrew mise keg: {e}")))?;
+            let selected = std::fs::canonicalize(&cfg.mise_bin)
+                .map_err(|e| (3, format!("Cannot resolve the selected mise binary: {e}")))?;
+            linked_to_brew = selected.starts_with(keg);
+            if linked_to_brew && cfg.mise_bin != cfg.home.join(".local/bin/mise") {
+                return Err((
+                    3,
+                    format!(
+                        "{} resolves to Homebrew's mise. Select a standalone mise binary before running setup.",
+                        cfg.mise_bin.display()
+                    ),
+                ));
+            }
+        }
+        if !already_executable || linked_to_brew {
+            let parent = cfg.mise_bin.parent().ok_or_else(|| {
+                (
+                    3,
+                    format!(
+                        "No parent directory for mise path {}",
+                        cfg.mise_bin.display()
+                    ),
+                )
+            })?;
+            ensure_standalone_install_dir(parent).map_err(|e| (3, e))?;
+            std::fs::create_dir_all(parent)
+                .map_err(|e| (3, format!("Cannot create mise install directory: {e}")))?;
+            let staging = tempfile::tempdir_in(parent).map_err(|e| {
+                (
+                    3,
+                    format!("Cannot stage mise in its install directory: {e}"),
+                )
+            })?;
+            let staged_binary = staging.path().join("mise");
+            let script = fetch_installer(MISE_INSTALL_URL, out).map_err(|m| (3, m))?;
+            let result = run(
+                "/usr/bin/env",
+                &[
+                    format!("MISE_INSTALL_PATH={}", staged_binary.display()),
+                    "/bin/sh".to_string(),
+                    script.display().to_string(),
+                ],
+                out,
+            );
+            let _ = std::fs::remove_file(&script);
+            result.map_err(|m| (3, format!("Installer failed: {MISE_INSTALL_URL}: {m}")))?;
+            if !is_executable(&staged_binary) {
+                return Err((
+                    3,
+                    format!("mise installer did not produce {}", staged_binary.display()),
+                ));
+            }
+            std::fs::rename(&staged_binary, &cfg.mise_bin).map_err(|e| {
+                (
+                    3,
+                    format!("Cannot install mise at {}: {e}", cfg.mise_bin.display()),
+                )
+            })?;
+        }
         run(
             &mise,
             &[
@@ -541,6 +653,35 @@ fn execute_setup_plan(
                 "Failed to upgrade mise to the latest stable release.".to_string(),
             )
         })?;
+        if remove_brew_mise {
+            run(&mise, &["reshim".to_string(), "--force".to_string()], out).map_err(|e| {
+                (
+                    3,
+                    format!("Failed to update mise shims before migration: {e}"),
+                )
+            })?;
+            run(
+                "/usr/bin/env",
+                &[
+                    "HOMEBREW_NO_AUTOREMOVE=1".to_string(),
+                    BREW_BIN.to_string(),
+                    "uninstall".to_string(),
+                    "--formula".to_string(),
+                    "--force".to_string(),
+                    "mise".to_string(),
+                ],
+                out,
+            )
+            .map_err(|e| {
+                (
+                    3,
+                    format!("Failed to uninstall Homebrew's mise formula: {e}"),
+                )
+            })?;
+            if brew_has_mise().map_err(|e| (3, e))? {
+                return Err((3, "Homebrew still lists mise after uninstall.".to_string()));
+            }
+        }
     }
 
     // The repository to probe and validate: `--config`, else the existing

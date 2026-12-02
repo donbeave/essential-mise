@@ -193,6 +193,26 @@ fn setup_dry_run_prints_staged_plan_with_zero_subprocesses() {
     ] {
         assert!(out.contains(url), "staged plan shows {url}, got:\n{out}");
     }
+    let mise_stage = out
+        .split_once("stage 3/6")
+        .and_then(|(_, rest)| rest.split_once("stage 4/6"))
+        .map(|(stage, _)| stage)
+        .expect("stage 3 in dry-run output");
+    let mut rest = mise_stage;
+    for command in [
+        "/opt/homebrew/bin/brew list --formula",
+        "/opt/homebrew/bin/brew --cellar mise",
+        "MISE_INSTALL_PATH=<staged-mise> /bin/sh",
+        "self-update --yes --no-plugins --minimum-release-age 0s",
+        "reshim --force",
+        "HOMEBREW_NO_AUTOREMOVE=1 /opt/homebrew/bin/brew uninstall --formula --force mise",
+        "/opt/homebrew/bin/brew list --formula",
+    ] {
+        rest = rest
+            .split_once(command)
+            .unwrap_or_else(|| panic!("staged plan shows {command} in order, got:\n{mise_stage}"))
+            .1;
+    }
     assert!(
         backend.calls().is_empty(),
         "dry-run spawns nothing and touches no backend: {:?}",

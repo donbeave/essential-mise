@@ -4,7 +4,8 @@ use std::sync::Arc;
 
 use clap::Parser as _;
 use essential_mise_console::backend::{Backend, MiseBackend};
-use essential_mise_console::cli::{self, Cli, EXIT_ERROR};
+use essential_mise_console::cli::{self, Cli, Commands, EXIT_ERROR};
+use essential_mise_console::setup;
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
@@ -20,7 +21,15 @@ fn main() -> ExitCode {
         Arc::new(cli::mock_backend())
     } else {
         let mut backend = MiseBackend::new(config_dir);
-        if let Some(mise) = &cli.mise {
+        if matches!(cli.command, Some(Commands::Setup { .. })) {
+            match setup::resolve_mise_bin(cli.mise.as_deref()) {
+                Ok(mise) => backend = backend.with_mise_bin(mise),
+                Err(error) => {
+                    eprintln!("essential-mise-console: {error}");
+                    return ExitCode::from(EXIT_ERROR);
+                }
+            }
+        } else if let Some(mise) = &cli.mise {
             backend = backend.with_mise_bin(mise);
         }
         Arc::new(backend)
