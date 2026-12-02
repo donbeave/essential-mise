@@ -74,7 +74,7 @@ jobs:
         shell: bash
         env:
           VELNOR_INTERNAL_OP: select-stable-release-source-v1
-          VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"donbeave/essential-mise\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
+          VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"tailrocks/rigweft\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
           VELNOR_REQUEST_FILE: ${{ runner.temp }}/velnor/package-release-policy.json
           VELNOR_STABLE_VERSION_PACKAGE: essential-mise-console
           VELNOR_STABLE_OPERATION: ${{ inputs.operation }}
@@ -214,7 +214,7 @@ jobs:
         id: intent
         shell: bash
         env:
-          VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"donbeave/essential-mise\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
+          VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"tailrocks/rigweft\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
           VELNOR_INTERNAL_OP: write-stable-tag-intent-v1
           VELNOR_REQUEST_FILE: ${{ runner.temp }}/velnor/package-release-policy.json
           VELNOR_RELEASE_COMMIT_COUNT: ${{ needs.stable-eligibility.outputs.commit_count }}
@@ -240,7 +240,7 @@ jobs:
         id: tag
         shell: bash
         env:
-          VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"donbeave/essential-mise\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
+          VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"tailrocks/rigweft\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
           VELNOR_INTERNAL_OP: write-stable-tag-origin-v1
           VELNOR_REQUEST_FILE: ${{ runner.temp }}/velnor/package-release-policy.json
           VELNOR_RELEASE_COMMIT_COUNT: ${{ needs.stable-eligibility.outputs.commit_count }}
@@ -277,7 +277,7 @@ jobs:
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
       artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
     env:
-      VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"donbeave/essential-mise\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
+      VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"tailrocks/rigweft\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
     steps:
       - name: Set up Velnor-owned Mise
         uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c
@@ -532,7 +532,7 @@ jobs:
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
       artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
     env:
-      VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"donbeave/essential-mise\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
+      VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"tailrocks/rigweft\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
     steps:
       - name: Set up Velnor-owned Mise
         uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c
@@ -818,7 +818,7 @@ jobs:
       attestations: write
       id-token: write
     env:
-      VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"donbeave/essential-mise\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
+      VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"tailrocks/rigweft\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
     steps:
       - name: Set up Velnor-owned Mise
         uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c
@@ -935,7 +935,7 @@ jobs:
       attestations: read
       contents: write
     env:
-      VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"donbeave/essential-mise\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
+      VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"tailrocks/rigweft\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
     steps:
       - name: Set up Velnor-owned Mise
         uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c
@@ -1061,7 +1061,7 @@ jobs:
         id: release
         shell: bash
         env:
-          VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"donbeave/essential-mise\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
+          VELNOR_RELEASE_POLICY: "{\"channel\":\"stable\",\"companions\":[],\"default_branch\":\"main\",\"products\":[{\"bins\":[\"essential-mise-console\"],\"format\":\"tar-gz\",\"id\":\"essential-mise-console\",\"package\":\"essential-mise-console\",\"targets\":[\"aarch64-apple-darwin\"]}],\"repository\":\"tailrocks/rigweft\",\"schema\":\"velnor.package-release-policy.v1\",\"version\":{\"bindings\":[{\"manifest_path\":\"apps/essential-mise-console/Cargo.toml\",\"package\":\"essential-mise-console\",\"workspace_manifest_path\":\"apps/essential-mise-console/Cargo.toml\"}],\"version_package\":\"essential-mise-console\"}}"
           VELNOR_INTERNAL_OP: recover-package-release-v1
           VELNOR_RELEASE_PUBLICATION_TIMEOUT_MINUTES: "5"
           VELNOR_REQUEST_FILE: ${{ runner.temp }}/velnor/package-release-policy.json

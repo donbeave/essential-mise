@@ -497,7 +497,7 @@ pub fn check_min_console(manifest: &Manifest, running: &str) -> Result<(), Strin
     Err(format!(
         "This configuration requires essential-mise-console {min} or newer (running {current}). \
          Upgrade by running the latest bootstrap.sh from \
-         https://github.com/donbeave/essential-mise, then rerun this command."
+         https://github.com/tailrocks/rigweft, then rerun this command."
     ))
 }
 
