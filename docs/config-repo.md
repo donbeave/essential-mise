@@ -221,7 +221,7 @@ it must match `origin`. GitHub HTTPS and SSH forms compare equal when
 | --- | --- | --- |
 | 1 | Apple Command Line Tools (Git) | Skipped when `xcode-select -p` and `git --version` succeed; otherwise runs `xcode-select --install` and waits. |
 | 2 | Homebrew (latest) | Skipped when `/opt/homebrew/bin/brew` exists; otherwise runs the official installer. Then `brew update`. |
-| 3 | mise (latest stable) | Runs the official installer from `https://mise.run`, then `mise self-update`. |
+| 3 | mise (latest stable) | Installs missing mise from `https://mise.run` and updates the standalone binary to the latest stable release. If Homebrew has the `mise` formula, setup refreshes the shims and uninstalls the formula. Homebrew dependency errors stop setup. |
 | 4 | Repository access | Probes the repository with `git ls-remote`; see below. |
 | 5 | Adopt your configuration repository | Runs `mise bootstrap --adopt <url>` when the config directory is missing or empty; otherwise validates the existing checkout. |
 | 6 | Base modules | Reads the headers, enforces `min_console`, then runs `mise -E <base modules> bootstrap --upgrade --update` with `MISE_CEILING_PATHS=<config_dir>`. |
