@@ -2,8 +2,8 @@
 set -euo pipefail
 
 REPO='donbeave/essential-mise'
-EMC_VERSION='v0.5.0'
-EMC_SHA256='cbde6dd3aca2c8b0cb4a751934e157cff4dfc364998cd28c0cad33591d2b4667'
+EMC_VERSION='v0.5.1'
+EMC_SHA256='7c118affb93f162e0efeb4cb231c8ad9a62d86a7f355eff0a2d3a8f42fce72c1'
 EMC_URL="https://github.com/${REPO}/releases/download/${EMC_VERSION}/essential-mise-console-aarch64-apple-darwin.tar.gz"
 
 tmp_archive=''
