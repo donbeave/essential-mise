@@ -1,6 +1,6 @@
 # Architecture
 
-essential-mise is split in two so that the public engine never contains personal data.
+Rigweft is split in two so that the public engine never contains personal data.
 
 ## Engine and config
 
